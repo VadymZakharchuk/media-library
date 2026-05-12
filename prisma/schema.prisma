@@ -1,0 +1,45 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum MediaType {
+  MOVIE
+  BOOK
+  IMAGE
+  SOUND
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  ratings   Rating[]
+  createdAt DateTime @default(now())
+}
+
+model Media {
+  id               Int       @id @default(autoincrement())
+  title            String
+  shortDescription String    @db.Text
+  type             MediaType
+  ratings          Rating[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Rating {
+  id        Int      @id @default(autoincrement())
+  value     Float
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  media     Media    @relation(fields: [mediaId], references: [id])
+  mediaId   Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, mediaId])
+}
