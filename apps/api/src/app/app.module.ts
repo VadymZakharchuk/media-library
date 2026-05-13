@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { ConfigModule } from '@nestjs/config'; // Імпортуємо ConfigModule
+import { ConfigModule } from '@nestjs/config';
 import { join } from 'path';
 
 import { PrismaModule } from './prisma/prisma.module';
@@ -25,5 +25,8 @@ import { AuthModule } from './auth/auth.module';
       playground: true,
     }),
   ],
+  providers: [],
 })
 export class AppModule {}
+
+// npx nx build api && npx nx run api:develop

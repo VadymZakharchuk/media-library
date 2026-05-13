@@ -2,6 +2,61 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input CreateMediaInput {
+  shortDescription: String!
+  title: String!
+  type: MediaType!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Media {
+  createdAt: DateTime!
+  id: Int!
+  ratings: [Rating!]!
+  shortDescription: String!
+  title: String!
+  type: MediaType!
+  updatedAt: DateTime!
+}
+
+enum MediaType {
+  BOOK
+  IMAGE
+  MOVIE
+  SOUND
+}
+
+type Mutation {
+  createMedia(data: CreateMediaInput!): Media!
+  createUser(email: String!, name: String, password: String!): User!
+  removeUser(id: Int!): Boolean!
+  updateUser(email: String, id: Int!, name: String): User!
+  upsertRating(mediaId: Int!, value: Float!): Rating!
+}
+
 type Query {
-  hello: String!
+  allMedia: [Media!]!
+  media(id: Int!): Media
+  rating(id: Int!): Rating
+  user(id: Int!): User
+  users: [User!]!
+}
+
+type Rating {
+  createdAt: DateTime!
+  id: Int!
+  mediaId: Int!
+  userId: Int!
+  value: Float!
+}
+
+type User {
+  createdAt: DateTime!
+  email: String!
+  id: Int!
+  name: String
 }

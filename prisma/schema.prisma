@@ -18,6 +18,7 @@ model User {
   email     String   @unique
   password  String
   name      String?
+  media     Media[]
   ratings   Rating[]
   createdAt DateTime @default(now())
 }
@@ -27,6 +28,8 @@ model Media {
   title            String
   shortDescription String    @db.Text
   type             MediaType
+  authorId         Int
+  author           User     @relation(fields: [authorId], references: [id])
   ratings          Rating[]
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt

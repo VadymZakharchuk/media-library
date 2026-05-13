@@ -17,6 +17,8 @@ export class Media {
   @Field(() => MediaType)
   type!: MediaType;
 
+  authorId!: number;
+
   @Field()
   createdAt!: Date;
 

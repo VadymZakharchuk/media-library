@@ -4,6 +4,7 @@ import { RatingsService } from './ratings.service';
 import { Rating } from '../prisma/models/rating.model';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { User } from '../prisma/models/user.model';
 
 @Resolver(() => Rating)
 export class RatingsResolver {
@@ -17,10 +18,10 @@ export class RatingsResolver {
   @Mutation(() => Rating)
   @UseGuards(GqlAuthGuard)
   async upsertRating(
-    @CurrentUser() user: { userId: number; email: string },
+    @CurrentUser() user: User,
     @Args('mediaId', { type: () => Int }) mediaId: number,
     @Args('value', { type: () => Float }) value: number,
   ) {
-    return this.ratingsService.upsert(user.userId, mediaId, value);
+    return this.ratingsService.upsert(user.id, mediaId, value);
   }
 }

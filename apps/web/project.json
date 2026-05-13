@@ -1,0 +1,19 @@
+{
+  "name": "web",
+  "projectType": "application",
+  "sourceRoot": "apps/web/src",
+  "targets": {
+    "dev": {
+      "command": "vite apps/web --config apps/web/vite.config.ts",
+      "options": {
+        "cwd": "."
+      }
+    },
+    "build": {
+      "command": "vue-tsc -p apps/web/tsconfig.app.json && vite build apps/web"
+    },
+    "typecheck": {
+      "command": "vue-tsc --noEmit -p apps/web/tsconfig.app.json"
+    }
+  }
+}
