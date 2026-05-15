@@ -1,6 +1,5 @@
 import {
   Args,
-  Int,
   Mutation,
   Query,
   Resolver,
@@ -41,19 +40,17 @@ export class MediaResolver {
         ...(type && { type }),
         ...(searchTerm && {
           OR: [
-            { title: { contains: searchTerm, mode: 'insensitive' } },
+            { name: { contains: searchTerm, mode: 'insensitive' } },
             { shortDescription: { contains: searchTerm, mode: 'insensitive' } },
           ],
         }),
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
   @Query(() => Media, { name: 'media', nullable: true })
-  async getMedia(@Args('id', { type: () => Int }) id: number) {
+  async getMedia(@Args('id') id: string) {
     return this.mediaService.findOne(id);
   }
 
@@ -65,12 +62,8 @@ export class MediaResolver {
   ) {
     return this.prisma.media.create({
       data: {
-        title: createData.title,
-        shortDescription: createData.shortDescription,
-        type: createData.type,
-        author: {
-          connect: { id: user.id },
-        },
+        ...createData,
+        author: { connect: { id: user.id } },
       },
     });
   }
@@ -78,18 +71,15 @@ export class MediaResolver {
   @UseGuards(GqlAuthGuard)
   @Mutation(() => Media)
   async updateMedia(
-    @Args('id') id: number,
+    @Args('id') id: string,
     @Args('data') updateData: UpdateMediaInput,
     @CurrentUser() user: User,
   ) {
     const media = await this.prisma.media.findUnique({ where: { id } });
-
     if (!media) throw new NotFoundException('Media not found');
-
     if (media.authorId !== user.id) {
       throw new ForbiddenException('You can only update your own media');
     }
-
     return this.prisma.media.update({
       where: { id },
       data: updateData,
@@ -98,15 +88,12 @@ export class MediaResolver {
 
   @UseGuards(GqlAuthGuard)
   @Mutation(() => Media)
-  async deleteMedia(@Args('id') id: number, @CurrentUser() user: User) {
+  async deleteMedia(@Args('id') id: string, @CurrentUser() user: User) {
     const media = await this.prisma.media.findUnique({ where: { id } });
-
     if (!media) throw new NotFoundException('Media not found');
-
     if (media.authorId !== user.id) {
       throw new ForbiddenException('You can only delete your own media');
     }
-
     return this.prisma.media.delete({ where: { id } });
   }
 
@@ -119,18 +106,8 @@ export class MediaResolver {
   async averageRating(@Parent() media: Media) {
     const result = await this.prisma.rating.aggregate({
       where: { mediaId: media.id },
-      _avg: {
-        value: true,
-      },
+      _avg: { value: true },
     });
     return result._avg.value || 0;
   }
-
-  @ResolveField(() => User)
-  async author(@Parent() media: Media) {
-    return this.prisma.user.findUnique({
-      where: { id: media.authorId },
-    });
-  }
 }
-

@@ -15,19 +15,26 @@
         "cwd": "."
       }
     },
+    "db-down": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose down -v",
+        "cwd": "."
+      }
+    },
     "prisma-generate": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx prisma generate"
+        "command": "npx prisma generate --schema=./prisma/schema.prisma",
+        "cwd": "."
       }
     },
     "migrate": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx prisma migrate dev",
+        "command": "npx prisma migrate dev --schema=./prisma/schema.prisma",
         "cwd": "."
-      },
-      "dependsOn": ["db-up"]
+      }
     },
     "build": {
       "executor": "@nx/webpack:webpack",
@@ -62,6 +69,14 @@
         "command": "node --watch dist/apps/api/main.js",
         "color": true
       }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "options": {
+        "buildTarget": "api:build",
+        "watch": true
+      },
+      "dependsOn": ["migrate"]
     }
   }
 }

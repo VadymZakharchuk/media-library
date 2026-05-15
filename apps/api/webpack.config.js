@@ -7,6 +7,9 @@ module.exports = {
     filename: 'main.js',
     clean: false,
   },
+  watchOptions: {
+    ignored: [join(__dirname, 'schema.gql')],
+  },
   plugins: [
     new NxAppWebpackPlugin({
       target: 'node',

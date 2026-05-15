@@ -29,7 +29,7 @@ const storagePercentage = computed(() => {
 const quickLinks = [
   {
     id: 'favorites',
-    label: 'Favorites',
+    name: 'Favorites',
     icon: 'pi pi-star-fill',
     action: () => {},
   },

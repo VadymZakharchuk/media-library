@@ -1,0 +1,4 @@
+projects:
+  media-library:
+    schema: apps/api/schema.gql
+    include: apps/web/src/**/*.graphql

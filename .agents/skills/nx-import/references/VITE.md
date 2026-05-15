@@ -12,7 +12,7 @@ Keep both plugins only if the workspace has non-Vite pure TS libraries — `@nx/
 
 ### @nx/vite Plugin Install Failure
 
-Plugin init loads `vite.config.ts` before deps are available. **Fix**: `pnpm add -wD vite @vitejs/plugin-react` (or `@vitejs/plugin-vue`) first, then `pnpm exec nx add @nx/vite`.
+Plugin init loads `vite.config.mts` before deps are available. **Fix**: `pnpm add -wD vite @vitejs/plugin-react` (or `@vitejs/plugin-vue`) first, then `pnpm exec nx add @nx/vite`.
 
 ### Vite `resolve.alias` and `__dirname` (Non-Nx Sources)
 
@@ -45,7 +45,7 @@ See SKILL.md for the generic noEmit→composite fix. Vite-specific additions:
 
 ## React Router 7 (Vite-Based)
 
-React Router 7 (`@react-router/dev`) uses Vite under the hood with a `vite.config.ts` and a `react-router.config.ts`. The `@nx/vite/plugin` detects `vite.config.ts` and creates inferred targets.
+React Router 7 (`@react-router/dev`) uses Vite under the hood with a `vite.config.mts` and a `react-router.config.ts`. The `@nx/vite/plugin` detects `vite.config.mts` and creates inferred targets.
 
 ### Targets
 
@@ -73,7 +73,7 @@ React Router 7 generates `.react-router/` at the project root for route type gen
 
 ## TanStack Start (Vite-Based)
 
-TanStack Start uses Vinxi under the hood, which wraps Vite. Projects have a standard `vite.config.ts` that `@nx/vite/plugin` detects normally.
+TanStack Start uses Vinxi under the hood, which wraps Vite. Projects have a standard `vite.config.mts` that `@nx/vite/plugin` detects normally.
 
 ### Targets
 
@@ -262,7 +262,7 @@ Remove `@nx/js/typescript` if all projects use Vite. Keep it (renamed to `"tsc-t
 
 ## Redundant npm Scripts After Import
 
-`nx import` copies `package.json` verbatim, so npm scripts come along. For Vite-based projects `@nx/vite/plugin` already infers the same targets from `vite.config.ts` — the npm scripts just shadow the plugin with weaker `nx:run-script` wrappers (no first-class caching inputs/outputs). Remove them after import.
+`nx import` copies `package.json` verbatim, so npm scripts come along. For Vite-based projects `@nx/vite/plugin` already infers the same targets from `vite.config.mts` — the npm scripts just shadow the plugin with weaker `nx:run-script` wrappers (no first-class caching inputs/outputs). Remove them after import.
 
 ### Standalone Vite App (`create-vite`)
 
@@ -277,10 +277,10 @@ Remove the following scripts — every one is redundant:
 
 ### TanStack Start
 
-Remove `build`, `dev`, `preview`, and `test` scripts, but move any hardcoded `--port` flag to `vite.config.ts` first:
+Remove `build`, `dev`, `preview`, and `test` scripts, but move any hardcoded `--port` flag to `vite.config.mts` first:
 
 ```ts
-// vite.config.ts
+// vite.config.mts
 export default defineConfig({
   server: { port: 3000 },  // replaces `vite dev --port 3000`
   ...
@@ -342,7 +342,7 @@ See SKILL.md for generic multi-import (name collisions, dep refs). Vite-specific
 4. Fix `tsconfig.json`: `noEmit` → `composite + emitDeclarationOnly + outDir + tsBuildInfoFile`
 5. Keep `allowImportingTsExtensions` — compatible with `emitDeclarationOnly: true`
 6. Add `.vinxi`, `.tanstack`, `.nitro`, `.output` to dest root `.gitignore`
-7. Move hardcoded `--port` from `dev` script into `vite.config.ts` (`server: { port: N }`)
+7. Move hardcoded `--port` from `dev` script into `vite.config.mts` (`server: { port: N }`)
 8. Remove redundant npm scripts — `@nx/vite/plugin` infers `build`, `dev`, `preview`, `test` (see "Redundant npm Scripts" above)
 9. `npm install && nx reset && nx sync --yes`
 
@@ -362,7 +362,7 @@ See SKILL.md for generic multi-import (name collisions, dep refs). Vite-specific
 
 | Aspect             | Vite (standalone) | React Router 7          | TanStack Start           |
 | ------------------ | ----------------- | ----------------------- | ------------------------ |
-| Build config       | `vite.config.ts`  | `vite.config.ts`        | `vite.config.ts`         |
+| Build config       | `vite.config.mts`  | `vite.config.mts`        | `vite.config.mts`         |
 | Build output       | `dist/`           | `build/`                | `dist/`                  |
 | SSR bundle         | No                | Yes (`build/server/`)   | Yes (`dist/server/`)     |
 | tsconfig layout    | app + node split  | Single tsconfig         | Single tsconfig          |

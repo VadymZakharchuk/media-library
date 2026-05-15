@@ -189,7 +189,7 @@ const totalCount = computed(() => uploadingFiles.value.length);
           label="Browse Files"
           icon="pi pi-folder-open"
           severity="secondary"
-          class="cursor-pointer"
+          class="p-3"
         />
       </label>
     </div>

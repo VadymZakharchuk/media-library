@@ -1,0 +1,23 @@
+query GetAllMedia($type: MediaType, $searchTerm: String) {
+  getAllMedia(type: $type, searchTerm: $searchTerm) {
+    id
+    name
+    type
+    url
+    shortDescription
+    size
+    createdAt
+  }
+}
+
+query GetMedia($id: String!) {
+  media(id: $id) {
+    id
+    name
+    url
+    type
+    shortDescription
+    size
+    createdAt
+  }
+}

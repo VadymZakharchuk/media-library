@@ -10,7 +10,7 @@ export class MediaService {
     return this.prisma.media.findMany();
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     return this.prisma.media.findUnique({ where: { id } });
   }
 
@@ -18,11 +18,11 @@ export class MediaService {
     return this.prisma.media.create({ data });
   }
 
-  async update(id: number, data: Prisma.MediaUpdateInput) {
+  async update(id: string, data: Prisma.MediaUpdateInput) {
     return this.prisma.media.update({ where: { id }, data });
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     return this.prisma.media.delete({ where: { id } });
   }
 }

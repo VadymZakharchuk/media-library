@@ -1,6 +1,8 @@
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UsersService } from './users.service';
 import { User } from '../prisma/models/user.model';
+import { CreateUserInput } from './dto/create-user.input';
+import { UpdateUserInput } from './dto/update-user.input';
 
 @Resolver(() => User)
 export class UsersResolver {
@@ -12,30 +14,25 @@ export class UsersResolver {
   }
 
   @Query(() => User, { name: 'user', nullable: true })
-  async getUser(@Args('id', { type: () => Int }) id: number) {
+  async getUser(@Args('id') id: string) {
     return this.usersService.findOne(id);
   }
 
   @Mutation(() => User)
-  async createUser(
-    @Args('email') email: string,
-    @Args('password') password: string,
-    @Args('name', { nullable: true }) name?: string,
-  ) {
-    return this.usersService.create({ email, password, name });
+  async createUser(@Args('data') data: CreateUserInput) {
+    return this.usersService.create(data);
   }
 
   @Mutation(() => User)
   async updateUser(
-    @Args('id', { type: () => Int }) id: number,
-    @Args('name', { nullable: true }) name?: string,
-    @Args('email', { nullable: true }) email?: string,
+    @Args('id') id: string,
+    @Args('data') data: UpdateUserInput,
   ) {
-    return this.usersService.update(id, { name, email });
+    return this.usersService.update(id, data);
   }
 
   @Mutation(() => Boolean)
-  async removeUser(@Args('id', { type: () => Int }) id: number) {
+  async removeUser(@Args('id') id: string) {
     await this.usersService.remove(id);
     return true;
   }

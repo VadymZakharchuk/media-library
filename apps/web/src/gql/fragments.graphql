@@ -1,0 +1,15 @@
+fragment MediaItemFields on Media {
+    id
+    title
+    type
+    ratings {
+      createdAt
+      id
+      mediaId
+      userId
+      value
+    }
+    shortDescription
+    createdAt
+    updatedAt
+  }

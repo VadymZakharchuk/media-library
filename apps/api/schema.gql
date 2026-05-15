@@ -1,0 +1,94 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input CreateMediaInput {
+  name: String!
+  shortDescription: String!
+  size: Int!
+  type: MediaType!
+  url: String!
+}
+
+input CreateUserInput {
+  email: String!
+  name: String
+  password: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Media {
+  authorId: String!
+  averageRating: Float!
+  createdAt: DateTime!
+  favorite: Boolean!
+  folder: String!
+  id: String!
+  name: String!
+  ratings: [Rating!]!
+  shortDescription: String!
+  size: Int!
+  tags: [String!]!
+  thumbnail: String
+  type: MediaType!
+  updatedAt: DateTime!
+  url: String!
+}
+
+enum MediaType {
+  AUDIO
+  DOCUMENT
+  IMAGE
+  VIDEO
+}
+
+type Mutation {
+  createMedia(data: CreateMediaInput!): Media!
+  createUser(data: CreateUserInput!): User!
+  deleteMedia(id: String!): Media!
+  removeUser(id: String!): Boolean!
+  updateMedia(data: UpdateMediaInput!, id: String!): Media!
+  updateUser(data: UpdateUserInput!, id: String!): User!
+  upsertRating(mediaId: Int!, value: Float!): Rating!
+}
+
+type Query {
+  getAllMedia(searchTerm: String, type: MediaType): [Media!]!
+  media(id: String!): Media
+  rating(id: Int!): Rating
+  user(id: String!): User
+  users: [User!]!
+}
+
+type Rating {
+  createdAt: DateTime!
+  id: Int!
+  mediaId: Int!
+  userId: Int!
+  value: Float!
+}
+
+input UpdateMediaInput {
+  name: String
+  shortDescription: String
+  size: Int
+  type: MediaType
+  url: String
+}
+
+input UpdateUserInput {
+  email: String
+  name: String
+  password: String
+}
+
+type User {
+  createdAt: DateTime!
+  email: String!
+  id: String!
+  name: String
+}

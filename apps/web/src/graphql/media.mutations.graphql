@@ -1,0 +1,22 @@
+mutation CreateMedia($data: CreateMediaInput!) {
+  createMedia(data: $data) {
+    id
+    name
+    url
+    type
+  }
+}
+
+mutation UpdateMedia($id: String!, $data: UpdateMediaInput!) {
+  updateMedia(id: $id, data: $data) {
+    id
+    name
+    shortDescription
+  }
+}
+
+mutation DeleteMedia($id: String!) {
+  deleteMedia(id: $id) {
+    id
+  }
+}

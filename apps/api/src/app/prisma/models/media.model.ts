@@ -5,11 +5,11 @@ registerEnumType(MediaType, { name: 'MediaType' });
 
 @ObjectType()
 export class Media {
-  @Field(() => Int)
-  id!: number;
+  @Field()
+  id!: string;
 
   @Field()
-  title!: string;
+  name!: string;
 
   @Field()
   shortDescription!: string;
@@ -17,7 +17,26 @@ export class Media {
   @Field(() => MediaType)
   type!: MediaType;
 
-  authorId!: number;
+  @Field(() => Int)
+  size!: number;
+
+  @Field()
+  url!: string;
+
+  @Field({ nullable: true })
+  thumbnail?: string;
+
+  @Field()
+  favorite!: boolean;
+
+  @Field(() => [String])
+  tags!: string[];
+
+  @Field()
+  folder!: string;
+
+  @Field()
+  authorId!: string;
 
   @Field()
   createdAt!: Date;

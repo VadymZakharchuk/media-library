@@ -9,6 +9,7 @@ import { UsersModule } from './users/users.module';
 import { MediaModule } from './media/media.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { AuthModule } from './auth/auth.module';
+import { UploadModule } from './upload/upload.module';
 
 @Module({
   imports: [
@@ -18,9 +19,10 @@ import { AuthModule } from './auth/auth.module';
     MediaModule,
     RatingsModule,
     AuthModule,
+    UploadModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'apps/api/src/schema.gql'),
+      autoSchemaFile: join(process.cwd(), 'apps/api/schema.gql'),
       sortSchema: true,
       playground: true,
     }),
@@ -28,5 +30,3 @@ import { AuthModule } from './auth/auth.module';
   providers: [],
 })
 export class AppModule {}
-
-// npx nx build api && npx nx run api:develop

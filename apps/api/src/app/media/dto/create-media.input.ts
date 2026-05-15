@@ -1,13 +1,13 @@
-import { InputType, Field } from '@nestjs/graphql';
+import { InputType, Field, Int } from '@nestjs/graphql';
 import { MediaType } from '@prisma/client';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, IsNumber } from 'class-validator';
 
 @InputType()
 export class CreateMediaInput {
   @Field()
   @IsNotEmpty()
   @IsString()
-  title!: string;
+  name!: string;
 
   @Field()
   @IsNotEmpty()
@@ -17,4 +17,13 @@ export class CreateMediaInput {
   @Field(() => MediaType)
   @IsNotEmpty()
   type!: MediaType;
+
+  @Field()
+  @IsNotEmpty()
+  @IsString()
+  url!: string;
+
+  @Field(() => Int)
+  @IsNumber()
+  size!: number;
 }
