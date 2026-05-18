@@ -182,7 +182,7 @@ const totalCount = computed(() => uploadingFiles.value.length);
         multiple
         class="hidden"
         @change="handleFileInput"
-      >
+      />
       <label for="file-input">
         <Button
           as="span"

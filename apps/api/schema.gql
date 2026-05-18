@@ -21,6 +21,11 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type LoginResponse {
+  accessToken: String!
+  user: User!
+}
+
 type Media {
   authorId: String!
   averageRating: Float!
@@ -50,6 +55,8 @@ type Mutation {
   createMedia(data: CreateMediaInput!): Media!
   createUser(data: CreateUserInput!): User!
   deleteMedia(id: String!): Media!
+  login(email: String!, password: String!): LoginResponse!
+  register(data: CreateUserInput!): LoginResponse!
   removeUser(id: String!): Boolean!
   updateMedia(data: UpdateMediaInput!, id: String!): Media!
   updateUser(data: UpdateUserInput!, id: String!): User!

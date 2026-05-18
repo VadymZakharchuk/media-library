@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch, nextTick } from 'vue';
+import { useI18n } from 'vue-i18n';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
 import Chip from 'primevue/chip';
@@ -16,8 +17,12 @@ const emit = defineEmits<{
   'update:visible': [value: boolean];
 }>();
 
+const { t } = useI18n();
 const mediaStore = useMediaStore();
 const toast = useToast();
+
+const videoPlayer = ref<HTMLVideoElement | null>(null);
+const audioPlayer = ref<HTMLAudioElement | null>(null);
 
 const dialogVisible = computed({
   get: () => props.visible,
@@ -30,18 +35,38 @@ const typeConfig = computed(() => {
   if (!item.value)
     return { icon: 'pi-file', color: 'bg-gray-500/20 text-gray-400' };
   switch (item.value.type) {
-    case 'image':
+    case 'IMAGE':
       return { icon: 'pi-image', color: 'bg-blue-500/20 text-blue-400' };
-    case 'video':
+    case 'VIDEO':
       return { icon: 'pi-video', color: 'bg-purple-500/20 text-purple-400' };
-    case 'document':
+    case 'DOCUMENT':
       return { icon: 'pi-file-pdf', color: 'bg-orange-500/20 text-orange-400' };
-    case 'audio':
+    case 'AUDIO':
       return { icon: 'pi-volume-up', color: 'bg-green-500/20 text-green-400' };
     default:
       return { icon: 'pi-file', color: 'bg-gray-500/20 text-gray-400' };
   }
 });
+
+watch(
+  () => item.value?.id,
+  async () => {
+    await nextTick();
+    if (videoPlayer.value) {
+      videoPlayer.value.load();
+    }
+    if (audioPlayer.value) {
+      audioPlayer.value.load();
+    }
+  },
+);
+
+const parseDate = (dateValue: unknown): Date => {
+  if (dateValue instanceof Date) return dateValue;
+  if (typeof dateValue === 'string' || typeof dateValue === 'number')
+    return new Date(dateValue);
+  return new Date();
+};
 
 const handleDownload = () => {
   if (!item.value) return;
@@ -51,7 +76,7 @@ const handleDownload = () => {
   link.click();
   toast.add({
     severity: 'success',
-    summary: 'Download Started',
+    summary: t('media.messages.downloadStarted'),
     detail: item.value.name,
     life: 3000,
   });
@@ -62,8 +87,8 @@ const handleCopyLink = () => {
   navigator.clipboard.writeText(item.value.url);
   toast.add({
     severity: 'success',
-    summary: 'Link Copied',
-    detail: 'URL copied to clipboard',
+    summary: t('media.messages.linkCopied'),
+    detail: t('media.messages.urlCopied'),
     life: 3000,
   });
 };
@@ -72,8 +97,8 @@ const handleToggleFavorite = () => {
   if (!item.value) return;
   mediaStore.toggleFavorite(item.value.id);
   const message = item.value.favorite
-    ? 'Removed from favorites'
-    : 'Added to favorites';
+    ? t('media.actions.removeFromFavorites')
+    : t('media.actions.addToFavorites');
   toast.add({ severity: 'success', summary: message, life: 3000 });
 };
 
@@ -83,7 +108,7 @@ const handleDelete = () => {
   dialogVisible.value = false;
   toast.add({
     severity: 'success',
-    summary: 'Deleted',
+    summary: t('media.actions.delete'),
     detail: item.value.name,
     life: 3000,
   });
@@ -93,7 +118,7 @@ const handleDelete = () => {
 <template>
   <Dialog
     v-model:visible="dialogVisible"
-    :header="item?.name || 'Preview'"
+    :header="item?.name || t('media.actions.preview')"
     :modal="true"
     :draggable="false"
     class="w-full max-w-4xl mx-4"
@@ -104,7 +129,7 @@ const handleDelete = () => {
           class="aspect-video rounded-xl overflow-hidden bg-(--muted) flex items-center justify-center border border-(--border)"
         >
           <Image
-            v-if="item.type === 'image'"
+            v-if="item.type === 'IMAGE'"
             :src="item.url"
             :alt="item.name"
             preview
@@ -112,22 +137,32 @@ const handleDelete = () => {
           />
 
           <video
-            v-else-if="item.type === 'video'"
+            v-else-if="item.type === 'VIDEO'"
+            ref="videoPlayer"
+            :key="item.id"
             :src="item.url"
             controls
+            preload="metadata"
             class="max-w-full max-h-full"
           >
-            Your browser does not support the video tag.
+            {{ t('media.preview.videoNotSupported') }}
           </video>
 
-          <div v-else-if="item.type === 'audio'" class="text-center p-8 w-full">
+          <div v-else-if="item.type === 'AUDIO'" class="text-center p-8 w-full">
             <div
               class="w-20 h-20 mx-auto mb-6 rounded-full bg-green-500/20 flex items-center justify-center"
             >
               <i class="pi pi-volume-up text-4xl text-green-400" />
             </div>
-            <audio :src="item.url" controls class="w-full max-w-md mx-auto">
-              Your browser does not support the audio tag.
+            <audio
+              ref="audioPlayer"
+              :key="item.id"
+              :src="item.url"
+              controls
+              preload="metadata"
+              class="w-full max-w-md mx-auto"
+            >
+              {{ t('media.preview.audioNotSupported') }}
             </audio>
           </div>
 
@@ -138,9 +173,11 @@ const handleDelete = () => {
             >
               <i :class="['pi', typeConfig.icon, 'text-4xl']" />
             </div>
-            <p class="text-(--muted-foreground) mb-4">Preview not available</p>
+            <p class="text-(--muted-foreground) mb-4">
+              {{ t('media.preview.notAvailable') }}
+            </p>
             <Button
-              label="Download to view"
+              :label="t('media.actions.downloadToView')"
               icon="pi pi-download"
               severity="secondary"
               size="small"
@@ -156,47 +193,57 @@ const handleDelete = () => {
             <h4
               class="text-[10px] font-bold text-(--muted-foreground) uppercase tracking-widest mb-4"
             >
-              File Information
+              {{ t('media.preview.fileInfo') }}
             </h4>
             <dl class="space-y-3">
               <div>
-                <dt class="text-[11px] text-(--muted-foreground)">Name</dt>
+                <dt class="text-[11px] text-(--muted-foreground)">
+                  {{ t('media.preview.name') }}
+                </dt>
                 <dd class="text-sm text-(--foreground) font-medium break-all">
                   {{ item.name }}
                 </dd>
               </div>
               <div class="flex justify-between border-b border-(--border) pb-2">
-                <dt class="text-xs text-(--muted-foreground)">Type</dt>
+                <dt class="text-xs text-(--muted-foreground)">
+                  {{ t('media.preview.type') }}
+                </dt>
                 <dd class="text-xs text-(--foreground) font-medium capitalize">
-                  {{ item.type }}
+                  {{ item.type.toLowerCase() }}
                 </dd>
               </div>
               <div class="flex justify-between border-b border-(--border) pb-2">
-                <dt class="text-xs text-(--muted-foreground)">Size</dt>
+                <dt class="text-xs text-(--muted-foreground)">
+                  {{ t('media.preview.size') }}
+                </dt>
                 <dd class="text-xs text-(--foreground) font-medium">
                   {{ formatBytes(item.size) }}
                 </dd>
               </div>
-              <div>
-                <dt class="text-[11px] text-(--muted-foreground)">Created</dt>
+              <div v-if="item.createdAt">
+                <dt class="text-[11px] text-(--muted-foreground)">
+                  {{ t('media.preview.created') }}
+                </dt>
                 <dd class="text-xs text-(--foreground)">
-                  {{ formatDate(item.createdAt) }}
+                  {{ formatDate(parseDate(item.createdAt)) }}
                 </dd>
               </div>
-              <div>
-                <dt class="text-[11px] text-(--muted-foreground)">Modified</dt>
+              <div v-if="item.updatedAt">
+                <dt class="text-[11px] text-(--muted-foreground)">
+                  {{ t('media.preview.modified') }}
+                </dt>
                 <dd class="text-xs text-(--foreground)">
-                  {{ formatDate(item.modifiedAt) }}
+                  {{ formatDate(parseDate(item.updatedAt)) }}
                 </dd>
               </div>
             </dl>
           </section>
 
-          <section v-if="item.tags.length">
+          <section v-if="item.tags && item.tags.length">
             <h4
               class="text-[10px] font-bold text-(--muted-foreground) uppercase tracking-widest mb-3"
             >
-              Tags
+              {{ t('media.preview.tags') }}
             </h4>
             <div class="flex flex-wrap gap-2">
               <Chip v-for="tag in item.tags" :key="tag">
@@ -211,12 +258,12 @@ const handleDelete = () => {
             <h4
               class="text-[10px] font-bold text-(--muted-foreground) uppercase tracking-widest mb-3"
             >
-              Actions
+              {{ t('media.preview.actions') }}
             </h4>
             <div class="grid grid-cols-1 gap-2">
               <Button
                 icon="pi pi-download"
-                label="Download"
+                :label="t('media.actions.download')"
                 severity="secondary"
                 size="small"
                 class="justify-start h-9"
@@ -224,7 +271,7 @@ const handleDelete = () => {
               />
               <Button
                 icon="pi pi-link"
-                label="Copy Link"
+                :label="t('media.actions.copyLink')"
                 severity="secondary"
                 size="small"
                 class="justify-start h-9"
@@ -237,7 +284,9 @@ const handleDelete = () => {
                     : 'pi pi-star'
                 "
                 :label="
-                  item.favorite ? 'Remove from Favorites' : 'Add to Favorites'
+                  item.favorite
+                    ? t('media.actions.removeFromFavorites')
+                    : t('media.actions.addToFavorites')
                 "
                 severity="secondary"
                 size="small"
@@ -246,7 +295,7 @@ const handleDelete = () => {
               />
               <Button
                 icon="pi pi-trash"
-                label="Delete File"
+                :label="t('media.actions.delete')"
                 severity="danger"
                 size="small"
                 outlined

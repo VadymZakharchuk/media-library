@@ -1,6 +1,7 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { AuthService } from './auth.service';
 import { LoginResponse } from './dto/login.response';
+import { CreateUserInput } from '../users/dto/create-user.input';
 
 @Resolver()
 export class AuthResolver {
@@ -14,5 +15,10 @@ export class AuthResolver {
     const user = await this.authService.validateUser(email, password);
 
     return this.authService.login(user);
+  }
+
+  @Mutation(() => LoginResponse, { name: 'register' })
+  async register(@Args('data') data: CreateUserInput) {
+    return this.authService.register(data);
   }
 }

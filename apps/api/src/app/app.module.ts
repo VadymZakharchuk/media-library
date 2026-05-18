@@ -13,7 +13,7 @@ import { UploadModule } from './upload/upload.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ envFilePath: 'apps/api/.env', isGlobal: true }),
     PrismaModule,
     UsersModule,
     MediaModule,

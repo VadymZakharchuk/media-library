@@ -8,6 +8,19 @@
     "projectSource": ["{projectRoot}/src/**/*"]
   },
   "targets": {
+    "refresh-all": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "npx nx reset",
+          "rm -rf .nx/cache dist",
+          "npx nx build api",
+          "npx nx run api:prisma-generate"
+        ],
+        "parallel": false,
+        "cwd": "."
+      }
+    },
     "db-up": {
       "executor": "nx:run-commands",
       "options": {
@@ -48,7 +61,8 @@
         "tsConfig": "apps/api/tsconfig.app.json",
         "webpackConfig": "apps/api/webpack.config.js",
         "assets": ["apps/api/src/assets"],
-        "generatePackageJson": true
+        "generatePackageJson": true,
+        "watch": false
       },
       "configurations": {
         "development": {
@@ -71,12 +85,10 @@
       }
     },
     "serve": {
-      "executor": "@nx/js:node",
+      "executor": "nx:run-commands",
       "options": {
-        "buildTarget": "api:build",
-        "watch": true
-      },
-      "dependsOn": ["migrate"]
+        "command": "node --watch --env-file=apps/api/.env dist/apps/api/main.js"
+      }
     }
   }
 }

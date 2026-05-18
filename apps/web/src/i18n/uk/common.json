@@ -1,0 +1,61 @@
+{
+  "auth": {
+    "loginTitle": "Вхід у систему",
+    "welcomeBack": "Раді бачити вас знову!",
+    "nameLabel": "Ім'я",
+    "namePlaceholder": "Ваше ім'я",
+    "emailLabel": "Email",
+    "emailPlaceholder": "username{'@'}mail.com",
+    "passwordLabel": "Пароль",
+    "passwordPlaceholder": "••••••••",
+    "submitLogin": "Увійти",
+    "submitRegister": "Зареєструватися",
+    "noAccount": "Ще немає акаунту?",
+    "registerLink": "Зареєструватися",
+    "hasAccount": "Вже маєте акаунт?",
+    "loginLink": "Увійти",
+    "profile": "Профіль",
+    "logout": "Вийти"
+  },
+  "validation": {
+    "required": "Це поле є обов'язковим",
+    "invalidEmail": "Введіть валідний email-адрес",
+    "minPassword": "Пароль має містити мінімум {min} символів",
+    "minName": "Ім'я має містити мінімум {min} символів"
+  },
+  "media": {
+    "noFiles": "Файлів не знайдено",
+    "uploadPrompt": "Завантажте файли або спробуйте інший пошук",
+    "actions": {
+      "preview": "Перегляд",
+      "download": "Завантажити",
+      "addToFavorites": "Додати до обраного",
+      "removeFromFavorites": "Видалити з обраного",
+      "copyLink": "Копіювати посилання",
+      "rename": "Перейменувати",
+      "delete": "Видалити"
+    },
+    "messages": {
+      "downloadStarted": "Завантаження розпочато",
+      "linkCopied": "Посилання скопійовано",
+      "urlCopied": "URL скопійовано в буфер обміну",
+      "renamed": "Перейменовано",
+      "fileRenamed": "Файл перейменовано на {name}",
+      "deleteConfirm": "Ви впевнені, що хочете видалити \"{name}\"?",
+      "deleteHeader": "Підтвердження видалення"
+    },
+    "preview": {
+      "fileInfo": "Інформація про файл",
+      "name": "Назва",
+      "type": "Тип",
+      "size": "Розмір",
+      "created": "Створено",
+      "modified": "Змінено",
+      "tags": "Теги",
+      "actions": "Дії",
+      "notAvailable": "Попередній перегляд недоступний",
+      "videoNotSupported": "Ваш браузер не підтримує відтворення відео.",
+      "audioNotSupported": "Ваш браузер не підтримує відтворення аудіо."
+    }
+  }
+}

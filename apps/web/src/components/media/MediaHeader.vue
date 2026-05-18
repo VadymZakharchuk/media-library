@@ -5,10 +5,7 @@ import Button from 'primevue/button';
 import Select from 'primevue/select';
 import SelectButton from 'primevue/selectbutton';
 import { useMediaStore } from '@/stores/media';
-
-const emit = defineEmits<{
-  'open-upload': [];
-}>();
+import UserMenu from '@/components/auth/UserMenu.vue';
 
 const mediaStore = useMediaStore();
 
@@ -93,13 +90,7 @@ const handleDeleteSelected = () => {
           @click="handleDeleteSelected"
         />
 
-        <Button
-          label="Upload"
-          icon="pi pi-upload"
-          severity="info"
-          size="small"
-          @click="emit('open-upload')"
-        />
+        <UserMenu />
       </div>
     </div>
 

@@ -8,7 +8,9 @@ module.exports = {
     clean: false,
   },
   watchOptions: {
-    ignored: [join(__dirname, 'schema.gql')],
+    ignored: ['**/node_modules/**', '**/dist/**', '**/@prisma/**'],
+    aggregateTimeout: 300,
+    poll: 1000,
   },
   plugins: [
     new NxAppWebpackPlugin({

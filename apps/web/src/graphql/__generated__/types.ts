@@ -25,6 +25,11 @@ export type CreateUserInput = {
   password: Scalars['String']['input'];
 };
 
+export type LoginResponse = {
+  accessToken: Scalars['String']['output'];
+  user: User;
+};
+
 export type Media = {
   authorId: Scalars['String']['output'];
   averageRating: Scalars['Float']['output'];
@@ -53,6 +58,8 @@ export type Mutation = {
   createMedia: Media;
   createUser: User;
   deleteMedia: Media;
+  login: LoginResponse;
+  register: LoginResponse;
   removeUser: Scalars['Boolean']['output'];
   updateMedia: Media;
   updateUser: User;
@@ -72,6 +79,17 @@ export type MutationCreateUserArgs = {
 
 export type MutationDeleteMediaArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationLoginArgs = {
+  email: Scalars['String']['input'];
+  password: Scalars['String']['input'];
+};
+
+
+export type MutationRegisterArgs = {
+  data: CreateUserInput;
 };
 
 

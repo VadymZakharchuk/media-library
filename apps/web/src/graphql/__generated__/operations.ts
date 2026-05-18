@@ -16,6 +16,12 @@ export type CreateMediaInput = {
   url: string;
 };
 
+export type CreateUserInput = {
+  email: string;
+  name?: string | null | undefined;
+  password: string;
+};
+
 export type MediaType =
   | 'AUDIO'
   | 'DOCUMENT'
@@ -29,6 +35,21 @@ export type UpdateMediaInput = {
   type?: MediaType | null | undefined;
   url?: string | null | undefined;
 };
+
+export type LoginMutationVariables = Exact<{
+  email: string;
+  password: string;
+}>;
+
+
+export type LoginMutation = { login: { accessToken: string, user: { id: string, name: string | null, email: string, createdAt: unknown } } };
+
+export type RegisterMutationVariables = Exact<{
+  data: Types.CreateUserInput;
+}>;
+
+
+export type RegisterMutation = { register: { accessToken: string, user: { id: string, name: string | null, email: string, createdAt: unknown } } };
 
 export type CreateMediaMutationVariables = Exact<{
   data: Types.CreateMediaInput;
@@ -52,22 +73,126 @@ export type DeleteMediaMutationVariables = Exact<{
 
 export type DeleteMediaMutation = { deleteMedia: { id: string } };
 
+export type RatingFieldsFragment = { id: number, value: number, userId: number, mediaId: number, createdAt: unknown };
+
+export type MediaFieldsFragment = { id: string, name: string, type: Types.MediaType, url: string, thumbnail: string | null, size: number, shortDescription: string, folder: string, favorite: boolean, tags: Array<string>, authorId: string, averageRating: number, createdAt: unknown, updatedAt: unknown, ratings: Array<{ id: number, value: number, userId: number, mediaId: number, createdAt: unknown }> };
+
 export type GetAllMediaQueryVariables = Exact<{
-  type?: Types.MediaType | null | undefined;
   searchTerm?: string | null | undefined;
+  type?: Types.MediaType | null | undefined;
 }>;
 
 
-export type GetAllMediaQuery = { getAllMedia: Array<{ id: string, name: string, type: Types.MediaType, url: string, shortDescription: string, size: number, createdAt: unknown }> };
+export type GetAllMediaQuery = { getAllMedia: Array<{ id: string, name: string, type: Types.MediaType, url: string, thumbnail: string | null, size: number, shortDescription: string, folder: string, favorite: boolean, tags: Array<string>, authorId: string, averageRating: number, createdAt: unknown, updatedAt: unknown, ratings: Array<{ id: number, value: number, userId: number, mediaId: number, createdAt: unknown }> }> };
 
 export type GetMediaQueryVariables = Exact<{
   id: string;
 }>;
 
 
-export type GetMediaQuery = { media: { id: string, name: string, url: string, type: Types.MediaType, shortDescription: string, size: number, createdAt: unknown } | null };
+export type GetMediaQuery = { media: { id: string, name: string, type: Types.MediaType, url: string, thumbnail: string | null, size: number, shortDescription: string, folder: string, favorite: boolean, tags: Array<string>, authorId: string, averageRating: number, createdAt: unknown, updatedAt: unknown, ratings: Array<{ id: number, value: number, userId: number, mediaId: number, createdAt: unknown }> } | null };
 
+export const RatingFieldsFragmentDoc = gql`
+    fragment RatingFields on Rating {
+  id
+  value
+  userId
+  mediaId
+  createdAt
+}
+    `;
+export const MediaFieldsFragmentDoc = gql`
+    fragment MediaFields on Media {
+  id
+  name
+  type
+  url
+  thumbnail
+  size
+  shortDescription
+  folder
+  favorite
+  tags
+  authorId
+  averageRating
+  createdAt
+  updatedAt
+  ratings {
+    ...RatingFields
+  }
+}
+    ${RatingFieldsFragmentDoc}`;
+export const LoginDocument = gql`
+    mutation Login($email: String!, $password: String!) {
+  login(email: $email, password: $password) {
+    accessToken
+    user {
+      id
+      name
+      email
+      createdAt
+    }
+  }
+}
+    `;
 
+/**
+ * __useLoginMutation__
+ *
+ * To run a mutation, you first call `useLoginMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useLoginMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useLoginMutation({
+ *   variables: {
+ *     email: // value for 'email'
+ *     password: // value for 'password'
+ *   },
+ * });
+ */
+export function useLoginMutation(options: VueApolloComposable.UseMutationOptions<Types.LoginMutation, Types.LoginMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<Types.LoginMutation, Types.LoginMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<Types.LoginMutation, Types.LoginMutationVariables>(LoginDocument, options);
+}
+export type LoginMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<Types.LoginMutation, Types.LoginMutationVariables>;
+export const RegisterDocument = gql`
+    mutation Register($data: CreateUserInput!) {
+  register(data: $data) {
+    accessToken
+    user {
+      id
+      name
+      email
+      createdAt
+    }
+  }
+}
+    `;
+
+/**
+ * __useRegisterMutation__
+ *
+ * To run a mutation, you first call `useRegisterMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useRegisterMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useRegisterMutation({
+ *   variables: {
+ *     data: // value for 'data'
+ *   },
+ * });
+ */
+export function useRegisterMutation(options: VueApolloComposable.UseMutationOptions<Types.RegisterMutation, Types.RegisterMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<Types.RegisterMutation, Types.RegisterMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<Types.RegisterMutation, Types.RegisterMutationVariables>(RegisterDocument, options);
+}
+export type RegisterMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<Types.RegisterMutation, Types.RegisterMutationVariables>;
 export const CreateMediaDocument = gql`
     mutation CreateMedia($data: CreateMediaInput!) {
   createMedia(data: $data) {
@@ -162,18 +287,12 @@ export function useDeleteMediaMutation(options: VueApolloComposable.UseMutationO
 }
 export type DeleteMediaMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<Types.DeleteMediaMutation, Types.DeleteMediaMutationVariables>;
 export const GetAllMediaDocument = gql`
-    query GetAllMedia($type: MediaType, $searchTerm: String) {
-  getAllMedia(type: $type, searchTerm: $searchTerm) {
-    id
-    name
-    type
-    url
-    shortDescription
-    size
-    createdAt
+    query GetAllMedia($searchTerm: String, $type: MediaType) {
+  getAllMedia(searchTerm: $searchTerm, type: $type) {
+    ...MediaFields
   }
 }
-    `;
+    ${MediaFieldsFragmentDoc}`;
 
 /**
  * __useGetAllMediaQuery__
@@ -187,8 +306,8 @@ export const GetAllMediaDocument = gql`
  *
  * @example
  * const { result, loading, error } = useGetAllMediaQuery({
- *   type: // value for 'type'
  *   searchTerm: // value for 'searchTerm'
+ *   type: // value for 'type'
  * });
  */
 export function useGetAllMediaQuery(variables: Types.GetAllMediaQueryVariables | VueCompositionApi.Ref<Types.GetAllMediaQueryVariables> | ReactiveFunction<Types.GetAllMediaQueryVariables> = {}, options: VueApolloComposable.UseQueryOptions<Types.GetAllMediaQuery, Types.GetAllMediaQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<Types.GetAllMediaQuery, Types.GetAllMediaQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<Types.GetAllMediaQuery, Types.GetAllMediaQueryVariables>> = {}) {
@@ -201,16 +320,10 @@ export type GetAllMediaQueryCompositionFunctionResult = VueApolloComposable.UseQ
 export const GetMediaDocument = gql`
     query GetMedia($id: String!) {
   media(id: $id) {
-    id
-    name
-    url
-    type
-    shortDescription
-    size
-    createdAt
+    ...MediaFields
   }
 }
-    `;
+    ${MediaFieldsFragmentDoc}`;
 
 /**
  * __useGetMediaQuery__

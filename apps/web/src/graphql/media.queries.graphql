@@ -1,23 +1,39 @@
-query GetAllMedia($type: MediaType, $searchTerm: String) {
-  getAllMedia(type: $type, searchTerm: $searchTerm) {
-    id
-    name
-    type
-    url
-    shortDescription
-    size
-    createdAt
+fragment RatingFields on Rating {
+  id
+  value
+  userId
+  mediaId
+  createdAt
+}
+
+fragment MediaFields on Media {
+  id
+  name
+  type
+  url
+  thumbnail
+  size
+  shortDescription
+  folder
+  favorite
+  tags
+  authorId
+  averageRating
+  createdAt
+  updatedAt
+  ratings {
+    ...RatingFields
+  }
+}
+
+query GetAllMedia($searchTerm: String, $type: MediaType) {
+  getAllMedia(searchTerm: $searchTerm, type: $type) {
+    ...MediaFields
   }
 }
 
 query GetMedia($id: String!) {
   media(id: $id) {
-    id
-    name
-    url
-    type
-    shortDescription
-    size
-    createdAt
+    ...MediaFields
   }
 }

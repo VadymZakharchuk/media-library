@@ -4,10 +4,10 @@ import Checkbox from 'primevue/checkbox';
 import Button from 'primevue/button';
 import Image from 'primevue/image';
 import { formatBytes } from '@/utils';
-import type { MediaItem } from '@/stores/media';
+import type { Media } from '@/graphql/__generated__/types.ts';
 
 const props = defineProps<{
-  item: MediaItem;
+  item: Media;
   selected: boolean;
 }>();
 
@@ -19,20 +19,19 @@ const emit = defineEmits<{
 }>();
 
 const thumbnail = computed(() => {
-  if (props.item.thumbnail) return props.item.thumbnail;
-  if (props.item.type === 'image') return props.item.url;
+  if (props.item.type === 'IMAGE') return props.item.url;
   return null;
 });
 
 const typeConfig = computed(() => {
   switch (props.item.type) {
-    case 'image':
+    case 'IMAGE':
       return { icon: 'pi-image', color: 'bg-blue-500/20 text-blue-400' };
-    case 'video':
+    case 'VIDEO':
       return { icon: 'pi-video', color: 'bg-purple-500/20 text-purple-400' };
-    case 'document':
+    case 'DOCUMENT':
       return { icon: 'pi-file-pdf', color: 'bg-orange-500/20 text-orange-400' };
-    case 'audio':
+    case 'AUDIO':
       return { icon: 'pi-volume-up', color: 'bg-green-500/20 text-green-400' };
     default:
       return { icon: 'pi-file', color: 'bg-gray-500/20 text-gray-400' };
