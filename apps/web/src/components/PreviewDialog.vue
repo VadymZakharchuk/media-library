@@ -7,7 +7,7 @@ import Chip from 'primevue/chip';
 import Image from 'primevue/image';
 import { useToast } from 'primevue/usetoast';
 import { useMediaStore } from '@/stores/media';
-import { formatBytes, formatDate } from '@/utils';
+import { formatBytes, formatDate, getMediaUrl } from '@/utils';
 
 const props = defineProps<{
   visible: boolean;
@@ -130,7 +130,7 @@ const handleDelete = () => {
         >
           <Image
             v-if="item.type === 'IMAGE'"
-            :src="item.url"
+            :src="getMediaUrl(item.url)"
             :alt="item.name"
             preview
             class="max-w-full max-h-full object-contain"

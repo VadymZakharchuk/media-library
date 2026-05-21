@@ -26,6 +26,10 @@
   "media": {
     "noFiles": "No files found",
     "uploadPrompt": "Upload some files or try a different search",
+    "description": "Add a short description...",
+    "drugDrop": "Drag & drop files here or",
+    "browse": "browse",
+    "sizeLimit": "Supports images, videos, audio and documents up to 100MB",
     "actions": {
       "preview": "Preview",
       "download": "Download",

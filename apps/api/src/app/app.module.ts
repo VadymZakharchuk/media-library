@@ -10,10 +10,16 @@ import { MediaModule } from './media/media.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { AuthModule } from './auth/auth.module';
 import { UploadModule } from './upload/upload.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ envFilePath: 'apps/api/.env', isGlobal: true }),
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+      renderPath: '',
+    }),
     PrismaModule,
     UsersModule,
     MediaModule,

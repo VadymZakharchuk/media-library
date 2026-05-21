@@ -223,10 +223,22 @@ export const useMediaStore = defineStore('media', () => {
     }
   }
 
-  function deleteItems(ids: string[]) {
-    items.value = items.value.filter((item) => !ids.includes(item.id));
-    clearSelection();
-    updateFolderCounts();
+  async function deleteItems(ids: string[]) {
+    const mediaApi = useMediaApi();
+
+    try {
+      const deletePromises = ids.map((id) => mediaApi.deleteMedia(id));
+      await Promise.all(deletePromises);
+
+      items.value = items.value.filter((item) => !ids.includes(item.id));
+      clearSelection();
+      updateFolderCounts();
+
+      return true;
+    } catch (error) {
+      console.error('Failed to delete items from server:', error);
+      throw error;
+    }
   }
 
   function addItem(item: Media) {

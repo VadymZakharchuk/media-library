@@ -114,12 +114,93 @@ export const useMediaApi = () => {
       });
     });
 
+  const mediaUpload = (
+    file: File,
+    description: string,
+    onProgress: (progress: number) => void,
+  ): Promise<CreateMediaMutation['createMedia'] | null> =>
+    new Promise((resolve, reject) => {
+      scope.run(async () => {
+        try {
+          onProgress = onProgress || (() => { /* empty */ });
+          onProgress(10);
+
+          const token = localStorage.getItem('token');
+          const headers: Record<string, string> = {};
+
+          if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+          }
+
+          const formData = new FormData();
+          formData.append('file', file);
+
+          const uploadResponse = await fetch('http://localhost:4000/api/upload', {
+            method: 'POST',
+            body: formData,
+            headers: headers,
+          });
+
+          if (!uploadResponse.ok) {
+            if (uploadResponse.status === 401) {
+              throw new Error(
+                'Unauthorized: REST upload requires a valid token',
+              );
+            }
+            throw new Error(
+              `Failed to upload file to REST controller: ${uploadResponse.statusText}`,
+            );
+          }
+
+          const uploadedFileData = await uploadResponse.json();
+          const realServerUrl =
+            uploadedFileData.url || uploadedFileData.path || '';
+
+          onProgress(50);
+
+          let mediaType: MediaType = 'DOCUMENT';
+          if (file.type.startsWith('image/')) mediaType = 'IMAGE';
+          else if (file.type.startsWith('video/')) mediaType = 'VIDEO';
+          else if (file.type.startsWith('audio/')) mediaType = 'AUDIO';
+
+          const response = await createMutate(
+            {
+              data: {
+                name: file.name,
+                shortDescription: description || 'No description',
+                size: file.size,
+                type: mediaType,
+                url: realServerUrl,
+              },
+            },
+            {
+              context: {
+                headers: {
+                  Authorization: token ? `Bearer ${token}` : '',
+                },
+              },
+            },
+          );
+
+          if (response?.data?.createMedia) {
+            onProgress(100);
+            resolve(response.data.createMedia);
+          } else {
+            throw new Error('GraphQL registration failed (no data returned)');
+          }
+        } catch (error) {
+          console.error('API mediaUpload error:', error);
+          reject(error);
+        }
+      });
+    });
   return {
     getAllMedia,
     getMediaById,
     createMedia,
     updateMedia,
     deleteMedia,
+    mediaUpload,
     isLoading: computed(
       () =>
         isFetchingAll.value ||
@@ -129,4 +210,4 @@ export const useMediaApi = () => {
         isDeleting.value,
     ),
   };
-};
+};;

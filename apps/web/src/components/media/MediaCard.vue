@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import Checkbox from 'primevue/checkbox';
 import Button from 'primevue/button';
 import Image from 'primevue/image';
-import { formatBytes } from '@/utils';
+import { formatBytes, getMediaUrl } from '@/utils';
 import type { Media } from '@/graphql/__generated__/types.ts';
 
 const props = defineProps<{
@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>();
 
 const thumbnail = computed(() => {
-  if (props.item.type === 'IMAGE') return props.item.url;
+  if (props.item.type === 'IMAGE') return getMediaUrl(props.item.url);
   return null;
 });
 

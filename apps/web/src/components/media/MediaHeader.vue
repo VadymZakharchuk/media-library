@@ -6,9 +6,11 @@ import Select from 'primevue/select';
 import SelectButton from 'primevue/selectbutton';
 import { useMediaStore } from '@/stores/media';
 import UserMenu from '@/components/auth/UserMenu.vue';
+import { useToast } from 'primevue/usetoast';
+import { MediaType } from '@/graphql/__generated__/types';
 
 const mediaStore = useMediaStore();
-
+const toast = useToast();
 const searchQuery = computed({
   get: () => mediaStore.searchQuery,
   set: (value: string) => mediaStore.setSearchQuery(value),
@@ -27,7 +29,7 @@ const sortBy = computed({
 
 const filterType = computed({
   get: () => mediaStore.filterType,
-  set: (value: string | null) => mediaStore.setFilterType(value),
+  set: (value: string | null) => mediaStore.setFilterType(value as MediaType),
 });
 
 const currentFolder = computed(() => {
@@ -60,9 +62,28 @@ const viewOptions = [
   { value: 'list', icon: 'pi pi-list' },
 ];
 
-const handleDeleteSelected = () => {
-  const ids = Array.from(mediaStore.selectedItems);
-  mediaStore.deleteItems(ids);
+const handleDeleteSelected = async () => {
+  const idsToDelete = Array.from(mediaStore.selectedItems);
+
+  if (idsToDelete.length === 0) return;
+
+  try {
+    await mediaStore.deleteItems(idsToDelete);
+
+    toast.add({
+      severity: 'success',
+      summary: 'Deleted Successfully',
+      detail: `Successfully deleted ${idsToDelete.length} item(s)`,
+      life: 3000,
+    });
+  } catch (error) {
+    toast.add({
+      severity: 'error',
+      summary: 'Delete Failed',
+      detail: 'Could not delete files from the server. Check authorization.',
+      life: 5000,
+    });
+  }
 };
 </script>
 

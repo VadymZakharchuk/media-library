@@ -4,8 +4,12 @@ import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
 import ProgressBar from 'primevue/progressbar';
 import { useToast } from 'primevue/usetoast';
-import { useMediaStore, type MediaItem } from '@/stores/media';
+import { useMediaStore } from '@/stores/media';
+import { useAuthStore } from '@/stores/auth';
+import { useMediaApi } from '@/api/media.api';
 import { formatBytes } from '@/utils';
+import { Media } from '@/graphql/__generated__/types';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
   visible: boolean;
@@ -15,8 +19,11 @@ const emit = defineEmits<{
   'update:visible': [value: boolean];
 }>();
 
+const { t } = useI18n();
 const mediaStore = useMediaStore();
+const authStore = useAuthStore();
 const toast = useToast();
+const mediaApi = useMediaApi();
 
 const dialogVisible = computed({
   get: () => props.visible,
@@ -24,13 +31,24 @@ const dialogVisible = computed({
 });
 
 const isDragOver = ref(false);
+const fileInput = ref<HTMLInputElement | null>(null);
+
 const uploadingFiles = ref<
   {
     file: File;
     progress: number;
     status: 'pending' | 'uploading' | 'complete' | 'error';
+    description: string;
   }[]
 >([]);
+
+const hasPendingFiles = computed(() =>
+  uploadingFiles.value.some((item) => item.status === 'pending'),
+);
+
+const isCurrentlyUploading = computed(() =>
+  uploadingFiles.value.some((item) => item.status === 'uploading'),
+);
 
 const handleDragOver = (e: DragEvent) => {
   e.preventDefault();
@@ -53,22 +71,22 @@ const handleFileInput = (e: Event) => {
   if (input.files) handleFiles(Array.from(input.files));
 };
 
-const getFileType = (mimeType: string): MediaItem['type'] => {
-  if (mimeType.startsWith('image/')) return 'image';
-  if (mimeType.startsWith('video/')) return 'video';
-  if (mimeType.startsWith('audio/')) return 'audio';
-  return 'document';
+const getFileType = (mimeType: string) => {
+  if (mimeType.startsWith('image/')) return 'IMAGE';
+  if (mimeType.startsWith('video/')) return 'VIDEO';
+  if (mimeType.startsWith('audio/')) return 'AUDIO';
+  return 'DOCUMENT';
 };
 
 const handleFiles = (files: File[]) => {
-  const maxSize = 100 * 1024 * 1024; // 100MB
+  const maxSize = 100 * 1024 * 1024;
 
   const validFiles = files.filter((file) => {
     if (file.size > maxSize) {
       toast.add({
         severity: 'error',
         summary: 'File too large',
-        detail: `${file.name} exceeds 100MB`,
+        detail: `${file.name} exceeds the 100MB limit`,
         life: 5000,
       });
       return false;
@@ -77,150 +95,160 @@ const handleFiles = (files: File[]) => {
   });
 
   validFiles.forEach((file) => {
-    const fileItem = { file, progress: 0, status: 'pending' as const };
-    uploadingFiles.value.push(fileItem);
-    simulateUpload(fileItem);
+    uploadingFiles.value.push({
+      file,
+      progress: 0,
+      status: 'pending',
+      description: '',
+    });
   });
 };
 
-const simulateUpload = (item: (typeof uploadingFiles.value)[0]) => {
+const processMediaUpload = async (item: (typeof uploadingFiles.value)[0]) => {
   item.status = 'uploading';
 
-  const interval = setInterval(() => {
-    item.progress += Math.random() * 25;
+  try {
+    const serverMedia = await mediaApi.mediaUpload(
+      item.file,
+      item.description,
+      (prog) => {
+        item.progress = prog;
+      },
+    );
 
-    if (item.progress >= 100) {
-      item.progress = 100;
+    if (serverMedia) {
       item.status = 'complete';
-      clearInterval(interval);
 
       const type = getFileType(item.file.type);
-      const newItem: MediaItem = {
-        id: crypto.randomUUID(),
-        name: item.file.name,
-        type,
+      const newItem: Media = {
+        id: serverMedia.id,
+        name: serverMedia.name,
+        type: serverMedia.type,
         size: item.file.size,
-        url: URL.createObjectURL(item.file),
-        thumbnail:
-          type === 'image' ? URL.createObjectURL(item.file) : undefined,
-        createdAt: new Date(),
-        modifiedAt: new Date(),
+        url: serverMedia.url,
+        thumbnail: type === 'IMAGE' ? serverMedia.url : undefined,
+        shortDescription: item.description || 'No description',
+        authorId: authStore.user?.id || 'anonymous',
+        averageRating: 0,
+        ratings: [],
         folder: 'root',
         tags: [],
         favorite: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
+
       mediaStore.addItem(newItem);
+
+      toast.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: `${item.file.name} uploaded successfully`,
+        life: 3000,
+      });
     }
-  }, 300);
+  } catch (error) {
+    item.status = 'error';
+    toast.add({
+      severity: 'error',
+      summary: 'Upload failed',
+      detail: `Failed to upload ${item.file.name}`,
+      life: 5000,
+    });
+  }
 };
 
-const getFileIcon = (file: File) => {
-  const type = file.type;
-  if (type.startsWith('image/')) return 'pi-image text-blue-400';
-  if (type.startsWith('video/')) return 'pi-video text-purple-400';
-  if (type.startsWith('audio/')) return 'pi-volume-up text-green-400';
-  return 'pi-file text-gray-400';
+const uploadAllFiles = async () => {
+  const pendingItems = uploadingFiles.value.filter(
+    (item) => item.status === 'pending',
+  );
+  await Promise.all(pendingItems.map((item) => processMediaUpload(item)));
 };
 
 const removeFile = (index: number) => {
   uploadingFiles.value.splice(index, 1);
 };
 
-const clearCompleted = () => {
-  uploadingFiles.value = uploadingFiles.value.filter(
-    (f) => f.status !== 'complete',
-  );
-};
-
 const closeDialog = () => {
-  if (uploadingFiles.value.some((f) => f.status === 'uploading')) return;
-  uploadingFiles.value = [];
   dialogVisible.value = false;
+  uploadingFiles.value = [];
 };
-
-const completedCount = computed(
-  () => uploadingFiles.value.filter((f) => f.status === 'complete').length,
-);
-const totalCount = computed(() => uploadingFiles.value.length);
 </script>
 
 <template>
   <Dialog
     v-model:visible="dialogVisible"
-    header="Upload Files"
     modal
-    :draggable="false"
-    class="w-full max-w-2xl mx-4"
+    header="Upload Files"
+    :style="{ width: '500px' }"
+    :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
     @hide="closeDialog"
   >
     <div
-      class="border-2 border-dashed rounded-xl p-10 text-center transition-all duration-200"
+      class="border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200"
       :class="
         isDragOver
-          ? 'border-(--accent) bg-(--accent)/5 scale-[0.99]'
-          : 'border-(--border) hover:border-(--muted-foreground)/50'
+          ? 'border-(--accent) bg-(--accent)/10 scale-[0.99]'
+          : 'border-(--border) hover:border-(--accent)/50'
       "
       @dragover="handleDragOver"
       @dragleave="handleDragLeave"
       @drop="handleDrop"
+      @click="fileInput?.click()"
     >
-      <div
-        class="w-16 h-16 mx-auto mb-4 rounded-full bg-(--muted) flex items-center justify-center"
-      >
-        <i class="pi pi-cloud-upload text-3xl text-(--muted-foreground)" />
-      </div>
-      <h3 class="text-lg font-medium text-(--foreground) mb-1">
-        Drag and drop files here
-      </h3>
-      <p class="text-sm text-(--muted-foreground) mb-6">
-        Maximum file size is 100MB
-      </p>
-
       <input
-        id="file-input"
+        ref="fileInput"
         type="file"
         multiple
         class="hidden"
         @change="handleFileInput"
+        @click.stop
       />
-      <label for="file-input">
-        <Button
-          as="span"
-          label="Browse Files"
-          icon="pi pi-folder-open"
-          severity="secondary"
-          class="p-3"
-        />
-      </label>
+      <div class="flex flex-col items-center gap-3">
+        <div
+          class="w-12 h-12 rounded-full bg-(--accent)/10 flex items-center justify-center text-(--accent)"
+        >
+          <i class="pi pi-cloud-upload text-xl" />
+        </div>
+        <div>
+          <p class="text-sm font-medium text-(--foreground)">
+            {{ t('media.drugDrop') }}
+            <span class="text-(--accent)">{{ t('media.browse') }}</span>
+          </p>
+          <p class="text-xs text-(--muted-foreground) mt-1">
+            {{ t('media.sizeLimit') }}
+          </p>
+        </div>
+      </div>
     </div>
 
-    <div v-if="uploadingFiles.length > 0" class="mt-8">
-      <div class="flex items-center justify-between mb-4 px-1">
-        <h4
-          class="text-xs font-bold uppercase tracking-wider text-(--muted-foreground)"
-        >
-          Queue: {{ completedCount }} / {{ totalCount }}
-        </h4>
-        <Button
-          v-if="completedCount > 0"
-          label="Clear completed"
-          text
-          size="small"
-          class="py-0 text-xs"
-          @click="clearCompleted"
-        />
-      </div>
-
-      <div class="space-y-2 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
+    <div
+      v-if="uploadingFiles.length > 0"
+      class="mt-6 max-h-[250px] overflow-y-auto pr-1 custom-scrollbar"
+    >
+      <p
+        class="text-xs font-semibold uppercase tracking-wider text-(--muted-foreground) mb-3"
+      >
+        Queue ({{ uploadingFiles.length }})
+      </p>
+      <div class="flex flex-col gap-3">
         <div
           v-for="(item, index) in uploadingFiles"
           :key="index"
-          class="flex items-center gap-4 p-3 rounded-lg bg-(--muted)/50 border border-(--border)"
+          class="flex items-center gap-4 p-3 rounded-lg border border-(--border) bg-(--card)/50"
         >
           <div
-            class="w-10 h-10 rounded bg-(--card) border border-(--border) flex items-center justify-center shrink-0"
+            class="w-8 h-8 rounded bg-(--border) flex items-center justify-center text-(--muted-foreground) shrink-0"
           >
-            <i :class="['pi', getFileIcon(item.file), 'text-lg']" />
+            <i
+              class="pi"
+              :class="{
+                'pi-image': getFileType(item.file.type) === 'IMAGE',
+                'pi-video': getFileType(item.file.type) === 'VIDEO',
+                'pi-volume-up': getFileType(item.file.type) === 'AUDIO',
+                'pi-file': getFileType(item.file.type) === 'DOCUMENT',
+              }"
+            />
           </div>
 
           <div class="flex-1 min-w-0">
@@ -232,6 +260,25 @@ const totalCount = computed(() => uploadingFiles.value.length);
                 formatBytes(item.file.size)
               }}</span>
             </div>
+
+            <div
+              v-if="item.status === 'pending' || item.status === 'uploading'"
+              class="mb-2"
+            >
+              <input
+                v-model="item.description"
+                type="text"
+                :placeholder="t('media.description')"
+                class="w-full text-xs p-1.5 rounded border border-(--border) bg-(--card) text-(--foreground) focus:outline-none focus:border-(--accent)"
+              />
+            </div>
+            <p
+              v-else-if="item.description"
+              class="text-xs text-(--muted-foreground) mb-2 italic"
+            >
+              {{ item.description }}
+            </p>
+
             <ProgressBar
               :value="item.progress"
               :show-value="false"
@@ -270,12 +317,27 @@ const totalCount = computed(() => uploadingFiles.value.length);
     </div>
 
     <template #footer>
-      <Button
-        label="Close"
-        severity="secondary"
-        outlined
-        @click="closeDialog"
-      />
+      <div class="flex items-center justify-end gap-2 w-full">
+        <Button
+          label="Close"
+          severity="secondary"
+          outlined
+          :disabled="isCurrentlyUploading"
+          @click="closeDialog"
+        />
+        <Button
+          v-if="hasPendingFiles"
+          :label="
+            `Upload All (` +
+            uploadingFiles.filter((i) => i.status === 'pending').length +
+            `)`
+          "
+          icon="pi pi-cloud-upload"
+          severity="primary"
+          :loading="isCurrentlyUploading"
+          @click="uploadAllFiles"
+        />
+      </div>
     </template>
   </Dialog>
 </template>
@@ -285,7 +347,7 @@ const totalCount = computed(() => uploadingFiles.value.length);
   width: 4px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 10px;
+  background-color: var(--border);
+  border-radius: 2px;
 }
 </style>
