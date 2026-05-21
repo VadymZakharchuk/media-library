@@ -27,13 +27,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'media-detail',
     component: () => import('../views/MediaDetailsView.vue'),
     props: true,
-  },
-  {
-    path: '/user/:id',
-    name: 'user-profile',
-    component: () => import('../views/UserProfileView.vue'),
-    props: true,
-  },
+  }
 ];
 
 const router = createRouter({

@@ -170,7 +170,7 @@ const handleDelete = (item: Media | null) => {
             :key="item.id"
             :item="item"
             :selected="selectedItems.has(item.id)"
-            @click="handleSelect(item)"
+            @open-preview="handleSelect(item)"
             @toggle-select="handleToggleSelect(item)"
             @context-menu="handleContextMenu($event, item)"
             @toggle-favorite="handleToggleFavorite(item)"
@@ -215,6 +215,8 @@ const handleDelete = (item: Media | null) => {
 :deep(.p-paginator) {
   background: transparent !important;
   border: none !important;
-  margin-top: 1.5rem;
+}
+:deep(.p-dataview-paginator-bottom) {
+  margin-top: 3rem;
 }
 </style>

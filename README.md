@@ -62,5 +62,5 @@ Run linting or typechecking across apps: npx nx lint
 - [x] UI/UX Media Gallery Layout & Context Menus
 - [x] Dynamic Media Previewers (Image/Audio/Video DOM lifecycle synchronization)
 - [x] Multi-language support (i18n)
-- [ ] Complete File CRUD actions (Upload, Rename, Delete API integration) - In Progress
-- [ ] User Authorization & JWT Module (Backend & Frontend token handling) - Planned
+- [x] Complete File CRUD actions (Upload, Rename, Delete API integration) - In Progress
+- [x] User Authorization & JWT Module (Backend & Frontend token handling) - Planned

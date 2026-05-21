@@ -21,7 +21,8 @@
     "required": "This field is required",
     "invalidEmail": "Please enter a valid email address",
     "minPassword": "Password must be at least {min} characters",
-    "minName": "Name must be at least {min} characters"
+    "minName": "Name must be at least {min} characters",
+    "maxName": "Name must be at most {max} characters"
   },
   "media": {
     "noFiles": "No files found",
@@ -60,6 +61,25 @@
       "notAvailable": "Preview not available",
       "videoNotSupported": "Your browser does not support the video tag.",
       "audioNotSupported": "Your browser does not support the audio tag."
+    }
+  },
+  "user": {
+    "title": "User Profile",
+    "nameLabel": "Account name",
+    "emailLabel": "Account E-mail",
+    "emailPlaceholder": "Account E-mail",
+    "messages": {
+      "updated": "Updated",
+      "deleteConfirm": "Deletion of account",
+      "deleteHeader": "Confirm account deletion"
+    },
+    "actions": {
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "update": "Update"
+    },
+    "errors": {
+      "unknown": "Unknown error updating account"
     }
   }
 }

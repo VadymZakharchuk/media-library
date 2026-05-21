@@ -36,6 +36,12 @@ export type UpdateMediaInput = {
   url?: string | null | undefined;
 };
 
+export type UpdateUserInput = {
+  email?: string | null | undefined;
+  name?: string | null | undefined;
+  password?: string | null | undefined;
+};
+
 export type LoginMutationVariables = Exact<{
   email: string;
   password: string;
@@ -91,6 +97,21 @@ export type GetMediaQueryVariables = Exact<{
 
 
 export type GetMediaQuery = { media: { id: string, name: string, type: Types.MediaType, url: string, thumbnail: string | null, size: number, shortDescription: string, folder: string, favorite: boolean, tags: Array<string>, authorId: string, averageRating: number, createdAt: unknown, updatedAt: unknown, ratings: Array<{ id: number, value: number, userId: number, mediaId: number, createdAt: unknown }> } | null };
+
+export type UpdateUserMutationVariables = Exact<{
+  id: string;
+  data: Types.UpdateUserInput;
+}>;
+
+
+export type UpdateUserMutation = { updateUser: { id: string, email: string, name: string | null, createdAt: unknown } };
+
+export type RemoveUserMutationVariables = Exact<{
+  id: string;
+}>;
+
+
+export type RemoveUserMutation = { removeUser: boolean };
 
 export const RatingFieldsFragmentDoc = gql`
     fragment RatingFields on Rating {
@@ -347,3 +368,63 @@ export function useGetMediaLazyQuery(variables?: Types.GetMediaQueryVariables | 
   return VueApolloComposable.useLazyQuery<Types.GetMediaQuery, Types.GetMediaQueryVariables>(GetMediaDocument, variables, options);
 }
 export type GetMediaQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<Types.GetMediaQuery, Types.GetMediaQueryVariables>;
+export const UpdateUserDocument = gql`
+    mutation UpdateUser($id: String!, $data: UpdateUserInput!) {
+  updateUser(id: $id, data: $data) {
+    id
+    email
+    name
+    createdAt
+  }
+}
+    `;
+
+/**
+ * __useUpdateUserMutation__
+ *
+ * To run a mutation, you first call `useUpdateUserMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateUserMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useUpdateUserMutation({
+ *   variables: {
+ *     id: // value for 'id'
+ *     data: // value for 'data'
+ *   },
+ * });
+ */
+export function useUpdateUserMutation(options: VueApolloComposable.UseMutationOptions<Types.UpdateUserMutation, Types.UpdateUserMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<Types.UpdateUserMutation, Types.UpdateUserMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<Types.UpdateUserMutation, Types.UpdateUserMutationVariables>(UpdateUserDocument, options);
+}
+export type UpdateUserMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<Types.UpdateUserMutation, Types.UpdateUserMutationVariables>;
+export const RemoveUserDocument = gql`
+    mutation RemoveUser($id: String!) {
+  removeUser(id: $id)
+}
+    `;
+
+/**
+ * __useRemoveUserMutation__
+ *
+ * To run a mutation, you first call `useRemoveUserMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useRemoveUserMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useRemoveUserMutation({
+ *   variables: {
+ *     id: // value for 'id'
+ *   },
+ * });
+ */
+export function useRemoveUserMutation(options: VueApolloComposable.UseMutationOptions<Types.RemoveUserMutation, Types.RemoveUserMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<Types.RemoveUserMutation, Types.RemoveUserMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<Types.RemoveUserMutation, Types.RemoveUserMutationVariables>(RemoveUserDocument, options);
+}
+export type RemoveUserMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<Types.RemoveUserMutation, Types.RemoveUserMutationVariables>;

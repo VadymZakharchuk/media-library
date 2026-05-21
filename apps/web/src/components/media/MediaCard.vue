@@ -12,7 +12,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  click: [];
+  'open-preview': [];
   toggleSelect: [];
   contextMenu: [event: MouseEvent];
   toggleFavorite: [];
@@ -42,7 +42,7 @@ const handleClick = (e: MouseEvent) => {
   const target = e.target as HTMLElement;
   if (target.closest('.checkbox-area') || target.closest('.favorite-btn'))
     return;
-  emit('click');
+  emit('open-preview');
 };
 
 const handleContextMenu = (e: MouseEvent) => {
@@ -63,7 +63,8 @@ const handleContextMenu = (e: MouseEvent) => {
         v-if="thumbnail"
         :src="thumbnail"
         :alt="item.name"
-        class="w-full h-full object-cover"
+        class="absolute inset-0 w-full h-full object-cover"
+        image-class="w-full h-full object-cover"
       />
       <div
         v-else
@@ -82,19 +83,23 @@ const handleContextMenu = (e: MouseEvent) => {
           severity="secondary"
           class="bg-white/20 hover:bg-white/30 border-none text-white h-10 w-10"
           v-tooltip.top="'Preview'"
-          @click.stop="emit('click')"
+          @click.stop="emit('open-preview')"
         />
       </div>
 
       <div
-        class="checkbox-area absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity"
-        :class="{ 'opacity-100': selected }"
+        class="checkbox-area absolute top-2 left-2 transition-opacity"
+        :class="selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'"
       >
         <div
           class="w-6 h-6 rounded bg-black/50 flex items-center justify-center"
-          @click.stop="emit('toggleSelect')"
+          @click.prevent.stop="emit('toggleSelect')"
         >
-          <Checkbox :model-value="selected" binary class="scale-75" />
+          <Checkbox
+            :model-value="selected"
+            binary
+            class="scale-75 pointer-events-none"
+          />
         </div>
       </div>
 
@@ -122,9 +127,14 @@ const handleContextMenu = (e: MouseEvent) => {
       >
         {{ item.name }}
       </h4>
-      <p class="text-xs text-(--muted-foreground) mt-1">
-        {{ formatBytes(item.size) }}
-      </p>
+      <div
+        class="flex items-center justify-between mt-1 text-xs text-(--muted-foreground) whitespace-nowrap min-w-0 gap-2"
+      >
+        <span class="truncate">{{ formatBytes(item.size) }}</span>
+        <span class="flex-shrink-0">{{
+          new Date(item.createdAt as any).toLocaleDateString()
+        }}</span>
+      </div>
     </div>
   </div>
 </template>

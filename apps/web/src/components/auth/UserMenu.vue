@@ -5,21 +5,24 @@ import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
 import TieredMenu from 'primevue/tieredmenu';
 import { useAuthStore } from '@/stores/auth.ts';
+import UserProfileDialog from '@/components/UserProfileDialog.vue';
 
 const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
-const userMenu = ref<InstanceType<typeof TieredMenu> | null>(null);
 
-const isAuthenticated = ref(true);
+const userMenu = ref<InstanceType<typeof TieredMenu> | null>(null);
+const isProfileOpen = ref(false);
+
+const currentUser = computed(() => authStore.user || null);
+const isAuthenticated = computed(() => !!authStore.user);
 
 const menuItems = computed(() => [
   {
     label: t('auth.profile', 'Profile'),
     icon: 'pi pi-user',
     command: () => {
-      const userId = authStore.user?.id || '';
-      router.push(`/user/${userId}`);
+      isProfileOpen.value = true;
     },
   },
   {
@@ -41,6 +44,23 @@ const toggleMenu = (event: Event) => {
 
 const handleLoginRedirect = () => {
   router.push('/login');
+};
+
+const handleUpdateProfile = async (data: { name: string; email: string }) => {
+  try {
+    await authStore.updateProfile(data.name, data.email);
+  } catch (error) {
+    throw error;
+  }
+};
+
+const handleDeleteAccount = async () => {
+  try {
+    await authStore.deleteAccount();
+    await router.push('/login');
+  } catch (error) {
+    throw error;
+  }
 };
 </script>
 
@@ -72,6 +92,13 @@ const handleLoginRedirect = () => {
         popup
       />
     </div>
+
+    <UserProfileDialog
+      v-model:visible="isProfileOpen"
+      :user="currentUser"
+      @update-profile="handleUpdateProfile"
+      @delete-account="handleDeleteAccount"
+    />
   </div>
 </template>
 
